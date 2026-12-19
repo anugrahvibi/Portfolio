@@ -54,7 +54,8 @@ html[data-theme="dark"] .theme-toggle{color:#ecebea}
 .theme-toggle:focus-visible{outline:2px solid currentColor;outline-offset:3px}
 .theme-toggle svg{width:18px;height:18px;display:block}
 .site-nav{position:fixed;top:28px;left:50%;transform:translateX(-50%);z-index:10;display:flex;align-items:center;gap:30px;font-size:14px;white-space:nowrap}
-.site-nav::before{content:"";position:absolute;top:-32px;bottom:-24px;width:100vw;left:50%;transform:translateX(-50%);background:linear-gradient(var(--nav-background) 20%,color-mix(in srgb,var(--nav-background) 90%,transparent) 70%,transparent);pointer-events:none;z-index:-1}
+.site-nav::before{content:"";position:absolute;top:-32px;bottom:-68px;width:100vw;left:50%;transform:translateX(-50%);background:linear-gradient(var(--nav-background) 20%,color-mix(in srgb,var(--nav-background) 95%,transparent) 46%,color-mix(in srgb,var(--nav-background) 45%,transparent) 73%,transparent);pointer-events:none;z-index:-1}
+@media(max-width:600px){main:has(> .article:first-child){margin-top:124px}}
 .site-nav a{color:#686765;text-decoration:none}
 .site-nav a[aria-current="page"],.site-nav a:hover{color:#25282c}
 html[data-theme="dark"] .site-nav a{color:#aaa8a5}
