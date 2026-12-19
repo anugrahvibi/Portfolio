@@ -6,6 +6,15 @@
   let light = document.documentElement.dataset.theme === 'light';
   const pond = new window.KoiPond(canvas, light, () => {});
 
+  function updatePondIntensity() {
+    const section = document.querySelector('main #highlights, main #also-built');
+    if (!section) return;
+    // Settle into reading contrast as the section reaches the navigation.
+    const distance = section.getBoundingClientRect().top + window.scrollY - 100;
+    const progress = smoothstep(0, Math.max(1, distance), window.scrollY);
+    canvas.style.opacity = (light ? 1 : 0.9) * (1 - 0.35 * progress);
+  }
+
   function setTheme() {
     document.documentElement.dataset.theme = light ? 'light' : 'dark';
     const label = `Switch to ${light ? 'dark' : 'light'} mode`;
@@ -13,6 +22,7 @@
     button.title = label;
     button.innerHTML = light ? moon : sun;
     pond.setTheme(light);
+    updatePondIntensity();
   }
 
   button.addEventListener('click', () => {
@@ -24,7 +34,13 @@
     }
     setTheme();
   });
-  document.fonts.ready.then(() => pond.measureContent());
-  window.addEventListener('portfolio:navigate', () => pond.measureContent());
+  function measurePage() {
+    pond.measureContent();
+    updatePondIntensity();
+  }
+  document.fonts.ready.then(measurePage);
+  window.addEventListener('portfolio:navigate', measurePage);
+  window.addEventListener('resize', updatePondIntensity);
+  window.addEventListener('scroll', updatePondIntensity, { passive: true });
   setTheme();
 })();
