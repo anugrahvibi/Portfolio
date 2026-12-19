@@ -470,7 +470,10 @@ class AsciiRenderer {
   setDimBoxes(e) {
     let { cols: t, rows: i, cw: r, ch: s, cellDim: a } = this;
     a.fill(1);
-    let n = 4 * r;
+    const desktop = this.ctx.canvas.width / this.dpr > 600;
+    const n = (desktop ? 14 : 4) * r;
+    const margin = desktop ? 2 * r : 0;
+    const floor = desktop ? 0.05 : 0.15;
     for (let o of e) {
       let e = Math.max(0, Math.floor((o.left - n) / r)),
         l = Math.min(t - 1, Math.floor((o.right + n) / r)),
@@ -485,7 +488,7 @@ class AsciiRenderer {
               Math.max(o.top - l, 0, l - o.bottom),
             ),
             d = i * t + h;
-          a[d] = Math.min(a[d], 0.15 + 0.85 * smoothstep(0, n, c));
+          a[d] = Math.min(a[d], floor + (1 - floor) * smoothstep(margin, n, c));
         }
     }
   }
