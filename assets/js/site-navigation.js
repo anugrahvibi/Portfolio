@@ -3,6 +3,14 @@
   const main = document.querySelector('main');
   if (!siteNav || !main) return;
 
+  function updateNavSurface() {
+    siteNav.toggleAttribute('data-scrolled', window.scrollY >= 40);
+  }
+
+  window.addEventListener('scroll', updateNavSurface, { passive: true });
+  window.addEventListener('pageshow', updateNavSurface);
+  updateNavSurface();
+
   const pageLinks = [...siteNav.querySelectorAll('a[href][data-page]')];
   const routesByPath = new Map(
     pageLinks.map((link) => [new URL(link.href).pathname, link.dataset.page]),
