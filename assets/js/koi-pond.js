@@ -471,14 +471,14 @@ class AsciiRenderer {
     let { cols: t, rows: i, cw: r, ch: s, cellDim: a } = this;
     a.fill(1);
     const desktop = this.ctx.canvas.width / this.dpr > 600;
-    const n = (desktop ? 14 : 4) * r;
+    const fadeRadiusPx = (desktop ? 14 : 4) * r;
     const margin = desktop ? 2 * r : 0;
     const floor = desktop ? 0.05 : 0.15;
     for (let o of e) {
-      let e = Math.max(0, Math.floor((o.left - n) / r)),
-        l = Math.min(t - 1, Math.floor((o.right + n) / r)),
-        h = Math.max(0, Math.floor((o.top - n) / s)),
-        c = Math.min(i - 1, Math.floor((o.bottom + n) / s));
+      let e = Math.max(0, Math.floor((o.left - fadeRadiusPx) / r)),
+        l = Math.min(t - 1, Math.floor((o.right + fadeRadiusPx) / r)),
+        h = Math.max(0, Math.floor((o.top - fadeRadiusPx) / s)),
+        c = Math.min(i - 1, Math.floor((o.bottom + fadeRadiusPx) / s));
       for (let i = h; i <= c; i++)
         for (let h = e; h <= l; h++) {
           let e = h * r + r / 2,
@@ -488,7 +488,7 @@ class AsciiRenderer {
               Math.max(o.top - l, 0, l - o.bottom),
             ),
             d = i * t + h;
-          a[d] = Math.min(a[d], floor + (1 - floor) * smoothstep(margin, n, c));
+          a[d] = Math.min(a[d], floor + (1 - floor) * smoothstep(margin, fadeRadiusPx, c));
         }
     }
   }
