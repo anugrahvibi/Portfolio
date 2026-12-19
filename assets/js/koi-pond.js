@@ -1087,16 +1087,16 @@ class KoiPond {
       ((this.reported = { koi: e, pellets: t }), this.onStats(this.reported));
   }
   measureContent() {
-    let e = this.canvas.getBoundingClientRect(),
+    const canvasRect = this.canvas.getBoundingClientRect(),
       elements = Array.from(document.querySelectorAll("[data-koi-avoid]")),
       boxes = elements.map((element) => {
         const rect = element.getBoundingClientRect();
         return {
-          left: rect.left - e.left, top: rect.top - e.top,
-          right: rect.right - e.left, bottom: rect.bottom - e.top,
+          left: rect.left - canvasRect.left, top: rect.top - canvasRect.top,
+          right: rect.right - canvasRect.left, bottom: rect.bottom - canvasRect.top,
         };
       }),
-      t = (function (e) {
+      mergedBoxes = (function (e) {
         let t = [];
         for (let i of [...e].sort((e, t) => e.top - t.top)) {
           let e = t.find(
@@ -1115,19 +1115,19 @@ class KoiPond {
         }
         return t;
       })(boxes);
-    this.world.avoid = t;
+    this.world.avoid = mergedBoxes;
     // Keep the navigation and intro separate so their merged bounds don't
     // shade the open water on either side of the opaque portrait.
-    if (e.width <= 600) {
+    if (canvasRect.width <= 600) {
       const portrait = document.querySelector("main > header .portrait");
       if (portrait) {
         const rect = portrait.getBoundingClientRect();
         const header = boxes[elements.indexOf(portrait.closest("header"))];
-        if (header) header.top = rect.bottom - e.top;
+        if (header) header.top = rect.bottom - canvasRect.top;
       }
       this.renderer.setDimBoxes(boxes);
     } else {
-      this.renderer.setDimBoxes(t);
+      this.renderer.setDimBoxes(mergedBoxes);
     }
   }
   drawStill() {

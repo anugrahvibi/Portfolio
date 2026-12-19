@@ -43,7 +43,7 @@
   window.addEventListener('portfolio:navigate', measurePage);
   window.addEventListener('resize', updatePondIntensity);
   window.addEventListener('scroll', () => {
-    if (window.innerWidth <= 600) measurePage();
+    if (window.innerWidth <= 600 || pond.reducedMotion.matches) measurePage();
     else updatePondIntensity();
   }, { passive: true });
   setTheme();
