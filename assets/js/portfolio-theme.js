@@ -35,12 +35,16 @@
     setTheme();
   });
   function measurePage() {
-    pond.measureContent();
+    if (pond.reducedMotion.matches) pond.drawStill();
+    else pond.measureContent();
     updatePondIntensity();
   }
   document.fonts.ready.then(measurePage);
   window.addEventListener('portfolio:navigate', measurePage);
   window.addEventListener('resize', updatePondIntensity);
-  window.addEventListener('scroll', updatePondIntensity, { passive: true });
+  window.addEventListener('scroll', () => {
+    if (window.innerWidth <= 600) measurePage();
+    else updatePondIntensity();
+  }, { passive: true });
   setTheme();
 })();

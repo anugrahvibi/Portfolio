@@ -471,10 +471,11 @@ class AsciiRenderer {
     let { cols: t, rows: i, cw: r, ch: s, cellDim: a } = this;
     a.fill(1);
     const desktop = this.ctx.canvas.width / this.dpr > 600;
-    const fadeRadiusPx = (desktop ? 14 : 4) * r;
+
     const margin = desktop ? 2 * r : 0;
-    const floor = desktop ? 0.05 : 0.15;
+    const floor = desktop ? 0.05 : 0.07;
     for (let o of e) {
+      const fadeRadiusPx = desktop ? 14 * r : clamp(o.left, 2 * r, 4 * r);
       let e = Math.max(0, Math.floor((o.left - fadeRadiusPx) / r)),
         l = Math.min(t - 1, Math.floor((o.right + fadeRadiusPx) / r)),
         h = Math.max(0, Math.floor((o.top - fadeRadiusPx) / s)),
@@ -1087,6 +1088,14 @@ class KoiPond {
   }
   measureContent() {
     let e = this.canvas.getBoundingClientRect(),
+      elements = Array.from(document.querySelectorAll("[data-koi-avoid]")),
+      boxes = elements.map((element) => {
+        const rect = element.getBoundingClientRect();
+        return {
+          left: rect.left - e.left, top: rect.top - e.top,
+          right: rect.right - e.left, bottom: rect.bottom - e.top,
+        };
+      }),
       t = (function (e) {
         let t = [];
         for (let i of [...e].sort((e, t) => e.top - t.top)) {
@@ -1105,18 +1114,21 @@ class KoiPond {
             (e.bottom = Math.max(e.bottom, i.bottom)));
         }
         return t;
-      })(
-        Array.from(document.querySelectorAll("[data-koi-avoid]"), (t) => {
-          let i = t.getBoundingClientRect();
-          return {
-            left: i.left - e.left,
-            top: i.top - e.top,
-            right: i.right - e.left,
-            bottom: i.bottom - e.top,
-          };
-        }),
-      );
-    (this.renderer.setDimBoxes(t), (this.world.avoid = t));
+      })(boxes);
+    this.world.avoid = t;
+    // Keep the navigation and intro separate so their merged bounds don't
+    // shade the open water on either side of the opaque portrait.
+    if (e.width <= 600) {
+      const portrait = document.querySelector("main > header .portrait");
+      if (portrait) {
+        const rect = portrait.getBoundingClientRect();
+        const header = boxes[elements.indexOf(portrait.closest("header"))];
+        if (header) header.top = rect.bottom - e.top;
+      }
+      this.renderer.setDimBoxes(boxes);
+    } else {
+      this.renderer.setDimBoxes(t);
+    }
   }
   drawStill() {
     if (this.world.time < 4)
