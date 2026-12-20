@@ -1,8 +1,11 @@
 (() => {
   const key = 'portfolio-greeting-seen';
+  const interval = 30 * 24 * 60 * 60 * 1000;
   try {
-    if (localStorage.getItem(key)) return;
-    localStorage.setItem(key, '1');
+    const now = Date.now();
+    const lastShown = Number(localStorage.getItem(key));
+    if (lastShown <= now && now - lastShown < interval) return;
+    localStorage.setItem(key, String(now));
   } catch {
     // Avoid replaying the intro on every page when storage is blocked.
     return;
