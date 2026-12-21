@@ -121,7 +121,7 @@ html[data-theme="dark"] .highlight-screenshot-button img{border-color:rgb(255 25
   letter-spacing: -.035em;
   line-height: 1.5;
   user-select: none;
-  animation: greeting-finish 1.2s 3s forwards;
+  animation: greeting-lift 880ms 3.62s cubic-bezier(.72,0,.22,1) forwards;
 }
 html[data-theme="light"] .greeting { color: #25282c; }
 .greeting::before {
@@ -129,13 +129,14 @@ html[data-theme="light"] .greeting { color: #25282c; }
   position: absolute;
   z-index: 1;
   left: calc(50% - 2.55em);
-  animation: greeting-dot 900ms 3s both;
+  animation: greeting-across 380ms 3.07s cubic-bezier(.42,0,.58,1) both,
+             greeting-arc 620ms 3s both;
   width: .25em;
   height: .25em;
   border-radius: 50%;
   background: #ee4d10;
 }
-.greeting > div { position: relative; width: 4.05em; height: 1.5em; animation: greeting-contract 320ms 3s forwards; }
+.greeting > div { position: relative; width: 4.05em; height: 1.5em; animation: greeting-release 320ms 3.08s forwards; }
 .greeting span {
   position: absolute;
   white-space: nowrap;
@@ -154,17 +155,33 @@ html[data-theme="light"] .greeting { color: #25282c; }
 @keyframes greeting-in {
   from { opacity: 0; filter: blur(5px); transform: translateY(55%); }
 }
-@keyframes greeting-contract {
-  45% { transform: scale(.9); }
-  78% { opacity: 0; }
-  to { opacity: 0; transform: scale(.52); }
+@keyframes greeting-release {
+  to { opacity: 0; transform: translateY(-.16em); }
 }
-@keyframes greeting-dot {
-  16% { transform: translateX(.18em); }
-  46%, 83% { transform: translateX(2.425em); }
-  to { transform: translateX(2.425em) scale(0); }
+@keyframes greeting-across {
+  to { translate: 2.425em 0; }
 }
-.greeting canvas { position: absolute; inset: 0; }
-@keyframes greeting-finish {
-  to { visibility: hidden; }
+@keyframes greeting-arc {
+  from { transform: translateY(0); animation-timing-function: ease-in-out; }
+  48% { transform: translateY(-1.76em); animation-timing-function: cubic-bezier(.33,0,.67,.33); }
+  to { transform: translateY(0); }
+}
+/* The centre trails the corners, then catches up as the panel clears. */
+.greeting::after {
+  content: "";
+  position: absolute;
+  top: calc(100% - 1px);
+  width: 100%;
+  height: min(19vh, 24vw);
+  background: inherit;
+  border-radius: 0 0 50% 50% / 0 0 100% 100%;
+  transform-origin: top;
+  animation: greeting-curve 880ms 3.62s both;
+}
+@keyframes greeting-curve {
+  from, to { transform: scaleY(0); }
+  48% { transform: scaleY(1); }
+}
+@keyframes greeting-lift {
+  to { transform: translateY(-101%); }
 }
