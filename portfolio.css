@@ -114,14 +114,14 @@ html[data-theme="dark"] .highlight-screenshot-button img{border-color:rgb(255 25
   z-index: 100;
   display: grid;
   place-items: center;
-  background: var(--nav-background);
   color: #ecebea;
   font-size: clamp(34px, 6vw, 48px);
   font-weight: 500;
   letter-spacing: -.035em;
   line-height: 1.5;
   user-select: none;
-  animation: greeting-lift 880ms 3.62s cubic-bezier(.72,0,.22,1) forwards;
+  overflow: hidden;
+  isolation: isolate;
 }
 html[data-theme="light"] .greeting { color: #25282c; }
 .greeting::before {
@@ -130,7 +130,8 @@ html[data-theme="light"] .greeting { color: #25282c; }
   z-index: 1;
   left: calc(50% - 2.55em);
   animation: greeting-across 380ms 3.07s cubic-bezier(.42,0,.58,1) both,
-             greeting-arc 620ms 3s both;
+             greeting-arc 620ms 3s both,
+             greeting-bite 65ms 3.59s both;
   width: .25em;
   height: .25em;
   border-radius: 50%;
@@ -166,22 +167,27 @@ html[data-theme="light"] .greeting { color: #25282c; }
   48% { transform: translateY(-1.76em); animation-timing-function: cubic-bezier(.33,0,.67,.33); }
   to { transform: translateY(0); }
 }
-/* The centre trails the corners, then catches up as the panel clears. */
+@keyframes greeting-bite {
+  to { scale: 0; }
+}
+.greeting canvas {
+  position: absolute;
+  width: 27em;
+  height: 15em;
+  pointer-events: none;
+}
+/* Reveal the page along the koi's diagonal path. */
 .greeting::after {
   content: "";
   position: absolute;
-  top: calc(100% - 1px);
-  width: 100%;
-  height: min(19vh, 24vw);
-  background: inherit;
-  border-radius: 0 0 50% 50% / 0 0 100% 100%;
-  transform-origin: top;
-  animation: greeting-curve 880ms 3.62s both;
+  inset: 0;
+  z-index: -1;
+  background: var(--nav-background);
+  mask-image: linear-gradient(to top right, transparent 30%, black 70%);
+  mask-size: 340% 340%;
+  animation: greeting-reveal 730ms 3.56s ease-in-out both;
 }
-@keyframes greeting-curve {
-  from, to { transform: scaleY(0); }
-  48% { transform: scaleY(1); }
-}
-@keyframes greeting-lift {
-  to { transform: translateY(-101%); }
+@keyframes greeting-reveal {
+  from { mask-position: 100% 0%; }
+  to { mask-position: 0% 100%; opacity: 0; }
 }
