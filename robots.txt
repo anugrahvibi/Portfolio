@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://anugrahvibi.vercel.app/sitemap.xml
+Sitemap: https://anugrahvibi.github.io/sitemap.xml
