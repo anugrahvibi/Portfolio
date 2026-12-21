@@ -121,19 +121,21 @@ html[data-theme="dark"] .highlight-screenshot-button img{border-color:rgb(255 25
   letter-spacing: -.035em;
   line-height: 1.5;
   user-select: none;
-  animation: greeting-lift .85s 3s cubic-bezier(.76,0,.24,1) forwards;
+  animation: greeting-finish 1.2s 3s forwards;
 }
 html[data-theme="light"] .greeting { color: #25282c; }
 .greeting::before {
   content: "";
   position: absolute;
+  z-index: 1;
   left: calc(50% - 2.55em);
+  animation: greeting-dot 900ms 3s both;
   width: .25em;
   height: .25em;
   border-radius: 50%;
   background: #ee4d10;
 }
-.greeting > div { position: relative; width: 4.05em; height: 1.5em; }
+.greeting > div { position: relative; width: 4.05em; height: 1.5em; animation: greeting-contract 320ms 3s forwards; }
 .greeting span {
   position: absolute;
   white-space: nowrap;
@@ -152,6 +154,17 @@ html[data-theme="light"] .greeting { color: #25282c; }
 @keyframes greeting-in {
   from { opacity: 0; filter: blur(5px); transform: translateY(55%); }
 }
-@keyframes greeting-lift {
-  to { transform: translateY(-100%); border-radius: 0 0 50% 50%; }
+@keyframes greeting-contract {
+  45% { transform: scale(.9); }
+  78% { opacity: 0; }
+  to { opacity: 0; transform: scale(.52); }
+}
+@keyframes greeting-dot {
+  16% { transform: translateX(.18em); }
+  46%, 83% { transform: translateX(2.425em); }
+  to { transform: translateX(2.425em) scale(0); }
+}
+.greeting canvas { position: absolute; inset: 0; }
+@keyframes greeting-finish {
+  to { visibility: hidden; }
 }

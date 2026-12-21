@@ -452,6 +452,8 @@ class AsciiRenderer {
     ((this.dpr = i),
       (this.cw = clamp(Math.round(e / 125), 8, 12)),
       (this.ch = this.cw + 2),
+      this.ctx.canvas.style.setProperty("--cell-width", this.cw),
+      this.ctx.canvas.style.setProperty("--cell-height", this.ch),
       (this.cols = Math.ceil(e / this.cw)),
       (this.rows = Math.ceil(t / this.ch)),
       (this.ctx.canvas.width = Math.round(e * i)),
