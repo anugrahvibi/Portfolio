@@ -1,0 +1,41 @@
+name: Publish GitHub Pages mirror
+
+on:
+  push:
+    branches: [Playbook]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: github-pages-mirror
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Publish this commit to the Pages repository
+        env:
+          PAGES_DEPLOY_KEY: ${{ secrets.PAGES_DEPLOY_KEY }}
+        run: |
+          set -eu
+          install -m 700 -d "$HOME/.ssh"
+          printf '%s\n' "$PAGES_DEPLOY_KEY" > "$HOME/.ssh/pages_deploy_key"
+          chmod 600 "$HOME/.ssh/pages_deploy_key"
+          ssh-keyscan github.com >> "$HOME/.ssh/known_hosts"
+          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/pages_deploy_key -o IdentitiesOnly=yes"
+          git clone git@github.com:anugrahvibi/anugrahvibi.github.io.git "$RUNNER_TEMP/pages"
+          git -C "$RUNNER_TEMP/pages" rm -r --ignore-unmatch .
+          git archive "$GITHUB_SHA" | tar --exclude=references --exclude=.github -x -C "$RUNNER_TEMP/pages"
+          cd "$RUNNER_TEMP/pages"
+          touch .nojekyll
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add -A
+          if ! git diff --cached --quiet; then
+            git commit -m "Publish portfolio ${GITHUB_SHA}"
+            git push origin HEAD:main
+          fi
