@@ -191,3 +191,90 @@ html[data-theme="light"] .greeting { color: #25282c; }
   from { mask-position: 100% 0%; }
   to { mask-position: 0% 100%; opacity: 0; }
 }
+
+@media (max-width: 370px) {
+  .site-nav { gap: 1px; font-size: 14px; }
+  .site-nav a { padding-inline: 5px; }
+}
+
+/* Timeline index and individual stories */
+main:has(> .timeline-c) {
+  max-width: 712px;
+  margin-block: clamp(108px, 12vw, 144px) 72px;
+}
+
+.timeline-c {
+  --timeline-muted: #67635e;
+  --timeline-title: #25282c;
+  --timeline-date-width: 73px;
+}
+
+html[data-theme="dark"] .timeline-c {
+  --timeline-muted: #a29e98;
+  --timeline-title: #d2d1cf;
+}
+
+.timeline-c-index {
+  width: fit-content;
+  max-width: 100%;
+  font-size: clamp(1.0625rem, 1rem + .4vw, 1.1875rem);
+  line-height: 1.5;
+  scroll-margin-top: 92px;
+}
+
+.timeline-c-index #timeline-c-title {
+  margin: 0 0 26px;
+  color: var(--timeline-muted);
+  font: inherit;
+  letter-spacing: normal;
+}
+
+.timeline-c-index ul {
+  display: grid;
+  gap: 3.5px;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.timeline-c-index li {
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: var(--timeline-date-width) minmax(0, 1fr);
+  align-items: baseline;
+  gap: 20px;
+}
+
+.timeline-c-index li a,
+.timeline-c-back {
+  justify-self: start;
+  font-weight: 400;
+  color: var(--timeline-title);
+  text-decoration-line: underline;
+  text-decoration-color: currentColor;
+  text-decoration-thickness: 1px;
+  text-underline-offset: .15ex;
+}
+
+.timeline-c-index time,
+.timeline-c-date { color: var(--timeline-muted); }
+.timeline-c-index time {
+  font-size: .875em;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+@media (max-width: 600px) {
+  .timeline-c-index li { column-gap: 12px; }
+}
+.timeline-c a:hover { text-decoration-thickness: 2px; }
+.timeline-c a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.timeline-story-page { display: none; scroll-margin-top: 92px; }
+.timeline-story-page:target { display: block; }
+.timeline-c:has(.timeline-story-page:target) .timeline-c-index { display: none; }
+.timeline-c-date { margin: 24px 0 8px; font-size: .875rem; }
+.timeline-story-page h1 { margin: 0 0 24px; text-align: left; }
+.timeline-story-page a { overflow-wrap: anywhere; }
+html[data-theme="dark"] .timeline-c-index li a { color: var(--timeline-title); }

@@ -7,7 +7,7 @@
   const pond = new window.KoiPond(canvas, light, () => {});
 
   function updatePondIntensity() {
-    const section = document.querySelector('main #highlights, main #also-built');
+    const section = document.querySelector('main #highlights, main #also-built, main .timeline-entries, main .timeline-c');
     if (!section) return;
     // Settle into reading contrast as the section reaches the navigation.
     const distance = section.getBoundingClientRect().top + window.scrollY - 100;
@@ -41,6 +41,7 @@
   }
   document.fonts.ready.then(measurePage);
   window.addEventListener('portfolio:navigate', measurePage);
+  window.addEventListener('hashchange', measurePage);
   window.addEventListener('resize', updatePondIntensity);
   window.addEventListener('scroll', () => {
     if (window.innerWidth <= 600 || pond.reducedMotion.matches) measurePage();

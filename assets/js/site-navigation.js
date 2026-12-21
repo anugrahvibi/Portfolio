@@ -32,6 +32,7 @@
     (isLocalFile && window.location.hash.slice(1)) ||
     routeFromPath(window.location.pathname);
   let currentRoute = routeFromPath(window.location.pathname);
+  let pendingNavigation;
   const localPageCache = new Map([[currentRoute, { html: main.innerHTML, title: document.title }]]);
 
   function setCurrentPage(route) {
@@ -68,27 +69,29 @@
   }
 
   async function showHttpPage(url, route, { push = true } = {}) {
+    const controller = new AbortController();
+    pendingNavigation = controller;
     try {
       const response = await fetch(url.href, {
+        signal: controller.signal,
         headers: { Accept: 'text/html' },
         credentials: 'same-origin',
       });
       if (!response.ok) throw new Error(`Navigation returned ${response.status}`);
       const html = await response.text();
+      if (controller.signal.aborted) return;
       const nextDocument = new DOMParser().parseFromString(html, 'text/html');
       const nextMain = nextDocument.querySelector('main');
       if (!nextMain) throw new Error('The destination page has no main content.');
 
-      main.replaceChildren(...nextMain.childNodes);
-      document.title = nextDocument.title;
-      currentRoute = route;
-      setCurrentPage(route);
-      if (push) history.pushState({ page: route }, '', url.href);
-      window.scrollTo(0, 0);
-      window.dispatchEvent(new Event('portfolio:navigate'));
+      localPageCache.set(route, { html: nextMain.innerHTML, title: nextDocument.title });
+      renderLocalPage(route, { push, url });
     } catch (_) {
+      if (controller.signal.aborted) return;
       // Preserve native links when a server-side route cannot be loaded.
       window.location.assign(url.href);
+    } finally {
+      if (pendingNavigation === controller) pendingNavigation = null;
     }
   }
 
@@ -101,10 +104,15 @@
 
     const url = new URL(link.href, window.location.href);
     const route = link.dataset.page;
-    if (url.origin !== window.location.origin || !routesByPath.has(url.pathname) ||
-        route === currentRoute) return;
+    if (url.origin !== window.location.origin || !routesByPath.has(url.pathname)) return;
 
     event.preventDefault();
+    pendingNavigation?.abort();
+    if (route === currentRoute) {
+      if (!isLocalFile && location.hash) location.hash = '';
+      window.scrollTo(0, 0);
+      return;
+    }
     if (isLocalFile) {
       if (!renderLocalPage(route)) window.location.assign(url.href);
     } else if (!renderLocalPage(route, { url })) {
@@ -113,6 +121,7 @@
   });
 
   window.addEventListener('popstate', (event) => {
+    pendingNavigation?.abort();
     if (isLocalFile) {
       const state = event.state;
       if (state?.page && typeof state.html === 'string') {
